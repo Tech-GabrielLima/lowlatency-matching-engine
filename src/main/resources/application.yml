@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: matching-engine
+
+exchange:
+  ring-size: 65536        # power of two; bounded => backpressure on ingest
+  journal-enabled: true   # parallel journaller for replay/recovery
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        matching.latency: true
+      slo:
+        matching.latency: 1ms, 5ms, 10ms
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.exchange: INFO
