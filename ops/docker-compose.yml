@@ -1,0 +1,29 @@
+# Observability stack for the running engine (run the app on the host first):
+#   cd ops && docker compose up -d
+#   Prometheus -> http://localhost:9090   Grafana -> http://localhost:3000
+#
+# Key PromQL for the latency tail (Micrometer publishes a percentile histogram):
+#   p99 (seconds):  histogram_quantile(0.99, sum(rate(matching_latency_seconds_bucket[1m])) by (le))
+#   throughput:     rate(matching_orders_processed_total[1m])
+#   trades/sec:     rate(matching_trades_generated_total[1m])
+#   backpressure:   rate(matching_backpressure_rejections_total[1m])
+services:
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on:
+      - prometheus
